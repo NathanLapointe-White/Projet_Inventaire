@@ -8,6 +8,97 @@ class Vue(tk.Tk):
         self.title("Inventaire")
         self.geometry("970x1000")
 
+        self.ouvrir_page_connexion()
+
+    def ouvrir_page_connexion(self):
+        self.frame_connexion = tk.Frame(self, padx=20, pady=15)
+        self.frame_connexion.place(relx=0.5, rely=0.5, anchor="center")
+
+        tk.Label(
+            self.frame_connexion,
+            text="Connexion",
+            font=("Arial", 24, "bold")
+        ).pack(pady=20)
+
+        tk.Label(self.frame_connexion, text="Nom d'utilisateur").pack(anchor="w")
+        self.entree_utilisateur = tk.Entry(self.frame_connexion, width=30)
+        self.entree_utilisateur.pack(pady=5)
+
+        tk.Label(self.frame_connexion, text="Mot de passe").pack(anchor="w")
+        self.entree_mot_de_passe = tk.Entry(
+            self.frame_connexion,
+            width=30,
+            show="*"
+        )
+        self.entree_mot_de_passe.pack(pady=5)
+
+        self.label_erreur_connexion = tk.Label(
+            self.frame_connexion,
+            text="",
+            fg="red"
+        )
+        self.label_erreur_connexion.pack(pady=5)
+
+        tk.Button(
+            self.frame_connexion,
+            text="Se connecter",
+            width=20,
+            command=self.controleur.connecter
+        ).pack(pady=15)
+
+        tk.Button(
+            self.frame_connexion,
+            text="Ajouter un utilisateur",
+            width=20,
+            command=self.ouvrir_fenetre_utilisateur
+        ).pack(pady=5)
+
+    def ouvrir_fenetre_utilisateur(self):
+        fenetre = tk.Toplevel(self)
+        fenetre.title("Ajouter un utilisateur")
+        fenetre.geometry("350x250")
+        fenetre.resizable(False, False)
+        fenetre.transient(self)
+        fenetre.grab_set()
+
+        tk.Label(
+            fenetre,
+            text="Créer un compte",
+            font=("Arial", 18, "bold")
+        ).pack(pady=15)
+
+        tk.Label(fenetre, text="Nom d'utilisateur").pack()
+
+        entree_utilisateur = tk.Entry(fenetre, width=30)
+        entree_utilisateur.pack(pady=5)
+
+        tk.Label(fenetre, text="Mot de passe").pack()
+
+        entree_mot_de_passe = tk.Entry(fenetre, width=30, show="*")
+        entree_mot_de_passe.pack(pady=5)
+
+        erreur = tk.Label(fenetre, text="", fg="red")
+        erreur.pack()
+
+        def valider():
+            resultat = self.controleur.ajouter_utilisateur(
+                entree_utilisateur.get(),
+                entree_mot_de_passe.get()
+            )
+
+            if resultat:
+                erreur.config(text=resultat)
+            else:
+                fenetre.destroy()
+
+        tk.Button(
+            fenetre,
+            text="Créer le compte",
+            command=valider
+        ).pack(pady=10)
+
+    def afficher_inventaire(self):
+        self.frame_connexion.destroy()
         self._creer_widgets()
 
     def _creer_widgets(self):
@@ -25,9 +116,8 @@ class Vue(tk.Tk):
         self.frame_gauche.rowconfigure(1, weight=1)
 
         # Bouton Admin, Paramètres, Déconnexion, Aide
-        tk.Button(self.frame_gauche, text="Admin", width=20, height=2).grid(row=2, column=0, pady=2, sticky="ew")
         tk.Button(self.frame_gauche, text="Paramètres", width=20, height=2).grid(row=3, column=0, pady=2, sticky="ew")
-        tk.Button(self.frame_gauche, text="Déconnexion", width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
+        tk.Button(self.frame_gauche, text="Déconnexion", command=self.controleur.deconnecter, width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
         tk.Button(self.frame_gauche, text="Aide", width=20, height=2).grid(row=5, column=0, pady=2, sticky="ew")
 
         # Section de droite + Titre liste + Recherche + Ajouter + Information
@@ -77,8 +167,12 @@ class Vue(tk.Tk):
         self.columnconfigure(1, weight=1)
         self.rowconfigure(1, weight=1)
 
-    def afficher_message(self, texte):
-        self.label_message.config(text=texte)
+    def retour_connexion(self):
+        self.frame_haut.destroy()
+        self.frame_gauche.destroy()
+        self.frame_droite.destroy()
+
+        self.ouvrir_page_connexion()
 
     def maj_liste(self, elements):
         for element in self.liste.get_children():

@@ -19,6 +19,61 @@ class Controleur:
         self.modele = Modele()
         self.vue = Vue(self)
 
+    def connecter(self):
+        utilisateur = self.vue.entree_utilisateur.get()
+        mot_de_passe = self.vue.entree_mot_de_passe.get()
+
+        try:
+            with open(FICHIERUSAGERS, "r", newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+
+                for row in reader:
+                    if (row["nom_utilisateur"] == utilisateur and
+                        row["mot_de_passe"] == mot_de_passe):
+
+                        self.vue.afficher_inventaire()
+                        self.vue.maj_liste(self.modele.obtenir_liste())
+                        return
+
+            self.vue.label_erreur_connexion.config(
+                text="Nom d'utilisateur ou mot de passe incorrect"
+            )
+
+        except FileNotFoundError:
+            self.vue.label_erreur_connexion.config(
+                text="Fichier des utilisateurs introuvable"
+            )
+
+    def ajouter_utilisateur(self, nom_utilisateur, mot_de_passe):
+        if not nom_utilisateur.strip() or not mot_de_passe.strip():
+            return "Tous les champs sont obligatoires"
+
+        try:
+            with open(FICHIERUSAGERS, "r", newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+                utilisateurs = list(reader)
+
+            for u in utilisateurs:
+                if u["nom_utilisateur"] == nom_utilisateur:
+                    return "Ce nom d'utilisateur existe déjà"
+
+        except FileNotFoundError:
+            utilisateurs = []
+
+        nouveau_fichier = not utilisateurs
+
+        with open(FICHIERUSAGERS, "a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+
+            if nouveau_fichier:
+                writer.writerow(["nom_utilisateur", "mot_de_passe"])
+
+            writer.writerow([nom_utilisateur, mot_de_passe])
+
+
+    def deconnecter(self):
+        self.vue.retour_connexion()
+
     def demarrer(self):
         self.vue.mainloop()
 

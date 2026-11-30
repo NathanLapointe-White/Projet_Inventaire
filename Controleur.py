@@ -22,12 +22,10 @@ class Controleur:
     def demarrer(self):
         self.vue.mainloop()
 
-    def information(self):
-        pass
-
     def rechercher(self):
         texte = self.vue.entree_recherche.get()
-        self.vue.maj_liste(self.modele.obtenir_liste())
+        elements = self.modele.obtenir_liste(texte)
+        self.vue.maj_liste(elements)
 
     def ouvrir_ajout(self):
         self.vue.ouvrir_fenetre_ajout()
@@ -38,6 +36,16 @@ class Controleur:
         except ValueError as e:
             return str(e)  # la vue affiche l'erreur dans la fenêtre d'ajout
         self.vue.maj_liste(self.modele.obtenir_liste())
+        return None
+    
+    def ouvrir_fenetre_info(self):
+        self.vue.ouvrir_fenetre_info()
+
+    def information(self, matricule):
+        for u in self.modele.usagers:
+            if u.matricule == matricule:
+                return u
+
         return None
 
     def trouver_emprunteur(self, matricule):

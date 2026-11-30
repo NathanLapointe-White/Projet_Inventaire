@@ -24,7 +24,7 @@ class Controleur:
         mot_de_passe = self.vue.entree_mot_de_passe.get()
 
         try:
-            with open(FICHIERUS, mode="r", newline="", encoding="utf-8") as file:
+            with open(FICHIERUSAGERS, mode="r", newline="", encoding="utf-8") as file:
                 reader = csv.DictReader(file)
 
                 for row in reader:
@@ -43,6 +43,9 @@ class Controleur:
             self.vue.label_erreur_connexion.config(
                 text="Fichier des utilisateurs introuvable"
             )
+
+    def deconnecter(self):
+        self.vue.retour_connexion()
 
     def demarrer(self):
         self.vue.mainloop()

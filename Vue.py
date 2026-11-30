@@ -67,7 +67,7 @@ class Vue(tk.Tk):
         # Bouton Admin, Paramètres, Déconnexion, Aide
         tk.Button(self.frame_gauche, text="Admin", width=20, height=2).grid(row=2, column=0, pady=2, sticky="ew")
         tk.Button(self.frame_gauche, text="Paramètres", width=20, height=2).grid(row=3, column=0, pady=2, sticky="ew")
-        tk.Button(self.frame_gauche, text="Déconnexion", width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
+        tk.Button(self.frame_gauche, text="Déconnexion", command=self.controleur.deconnecter, width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
         tk.Button(self.frame_gauche, text="Aide", width=20, height=2).grid(row=5, column=0, pady=2, sticky="ew")
 
         # Section de droite + Titre liste + Recherche + Ajouter + Information
@@ -117,8 +117,12 @@ class Vue(tk.Tk):
         self.columnconfigure(1, weight=1)
         self.rowconfigure(1, weight=1)
 
-    def afficher_message(self, texte):
-        self.label_message.config(text=texte)
+    def retour_connexion(self):
+        self.frame_haut.destroy()
+        self.frame_gauche.destroy()
+        self.frame_droite.destroy()
+
+        self.ouvrir_page_connexion()
 
     def maj_liste(self, elements):
         for element in self.liste.get_children():

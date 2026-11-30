@@ -112,15 +112,24 @@ class Controleur:
                 continue
             return None
         
-    def ajouter_emprunt_csv(self, matricule, nom, prenom, statut):
-        emprunt = Emprunt(matricule, nom, prenom, statut)
-        self.emprunts.append(emprunt)
-        liste = [
-            [e.matricule, e.nom, e.prenom, e.statut]
-            for e in self.emprunts
-        ]
-        self.mettre_a_Jour_inventaire(FICHIEREMPRUNTS, liste)
+    def ajouter_emprunt_csv(self, matricule, code, date):
+        if self.verifier_disponibilite(code):
+            emprunt = Emprunt(matricule, code, date)
+            self.emprunts.append(emprunt)
+            liste = [
+                [e.matricule, e.code, e.date]
+                for e in self.emprunts
+            ]
+            self.mettre_a_Jour_inventaire(FICHIEREMPRUNTS, liste)
+        else:
+            print(f"L'équipement avec le code {code} n'est pas disponible pour l'emprunt.")
 
+    def verifier_disponibilite(self, code):
+        for equipement in self.equipements:
+            if equipement[0] == code:
+                return equipement[2] == "disponible"
+        return False
+    
     def ajouter_equipement_csv(self, numero, nom, etat):
         equipement = Equipement(numero, nom, etat)
         self.equipements.append(equipement)

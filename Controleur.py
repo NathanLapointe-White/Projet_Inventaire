@@ -1,6 +1,8 @@
 from Modele import Modele
 from Vue import Vue
-
+import csv
+FICHIEREQ = "inventaire_equipements.csv"
+FICHIERUS = "liste_usagers.csv"
 class Controleur:
     def __init__(self):
         self.modele = Modele()
@@ -26,7 +28,13 @@ class Controleur:
             return str(e)  # la vue affiche l'erreur dans la fenêtre d'ajout
         self.vue.maj_liste(self.modele.obtenir_liste())
         return None
-
+    
+    def trouver_emprunteur(self, matricule):
+        with open(FICHIERUS, mode='r', newline='', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                if row['name'] == matricule:
+                    return row
     
     def lire_csv(self,fichier):
         with open(fichier, newline="", encoding="utf-8") as f:

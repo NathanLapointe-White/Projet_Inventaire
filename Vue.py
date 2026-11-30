@@ -116,10 +116,8 @@ class Vue(tk.Tk):
         self.frame_gauche.rowconfigure(1, weight=1)
 
         # Bouton Admin, Paramètres, Déconnexion, Aide
-        tk.Button(self.frame_gauche, text="Paramètres", width=20, height=2).grid(row=3, column=0, pady=2, sticky="ew")
         tk.Button(self.frame_gauche, text="Déconnexion", command=self.controleur.deconnecter, width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
-        tk.Button(self.frame_gauche, text="Aide", width=20, height=2).grid(row=5, column=0, pady=2, sticky="ew")
-
+        
         # Section de droite + Titre liste + Recherche + Ajouter + Information
         self.frame_droite = tk.LabelFrame(self, text="Liste", padx=10, pady=10)
         self.frame_droite.grid(row=1, column=1, sticky="nsew", padx=10, pady=10)
@@ -149,10 +147,26 @@ class Vue(tk.Tk):
                 columns=("matricule", "nom", "prenom", "statut"),
                 show="headings")
 
-        self.liste.heading("matricule", text="Matricule")
-        self.liste.heading("nom", text="Nom")
-        self.liste.heading("prenom", text="Prénom")
-        self.liste.heading("statut", text="Statut")
+        self.liste.heading(
+            "matricule",
+            text="Matricule",
+            command=lambda: self.trier_liste("matricule", False)
+        )
+        self.liste.heading(
+            "nom",
+            text="Nom",
+            command=lambda: self.trier_liste("nom", False)
+        )
+        self.liste.heading(
+            "prenom",
+            text="Prénom",
+            command=lambda: self.trier_liste("prenom", False)
+        )
+        self.liste.heading(
+            "statut",
+            text="Statut",
+            command=lambda: self.trier_liste("statut", False)
+        )
 
         self.liste.column("matricule", width=100)
         self.liste.column("nom", width=150)
@@ -185,6 +199,21 @@ class Vue(tk.Tk):
                 u.prenom,
                 u.status.value
             ))
+
+    def trier_liste(self,colonne,inverse):
+        elements = [(self.liste.set(element,colonne), element)
+                    for element in self.liste.get_children("")
+                    ]
+        
+        elements.sort(key = lambda x: x[0].lower(), reverse=inverse)
+
+        for index, (valeur, element) in enumerate(elements):
+            self.liste.move(element, "", index)
+
+        self.liste.heading(
+            colonne,
+            command=lambda: self.trier_liste(colonne, not inverse)
+        )
 
     def ouvrir_fenetre_ajout(self):
         fenetre = tk.Toplevel(self)

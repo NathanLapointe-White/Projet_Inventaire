@@ -50,7 +50,7 @@ class Vue(tk.Tk):
         frame_boutons = tk.Frame(self.frame_droite)
         frame_boutons.grid(row=2, column=0, sticky="n", padx=(0, 10))
         tk.Button(frame_boutons, text="Ajouter un emprunteur", width=20, height=2, command=self.controleur.ouvrir_ajout).pack(pady=2)
-        tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2).pack(pady=2)
+        tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2, command=self.controleur.ouvrir_fenetre_info).pack(pady=2)
 
         # Espace pour liste emprunteur ou liste équipement
         self.liste = tk.Listbox(self.frame_droite)
@@ -112,3 +112,42 @@ class Vue(tk.Tk):
             row=6, column=0, pady=10)
         tk.Button(fenetre, text="Annuler", width=12, command=fenetre.destroy).grid(
             row=6, column=1, pady=10)
+
+    def ouvrir_fenetre_info(self):
+        selection = self.liste.curselection()
+
+        if not selection:
+            return
+
+        matricule = self.liste.get(selection[0]).split()[0]
+
+        fenetre = tk.Toplevel(self)
+        fenetre.title("Information d'un emprunteur")
+        fenetre.transient(self)
+        fenetre.grab_set()
+
+        tk.Label(fenetre, text="Information d'un emprunteur",
+                font=("Arial", 16)).grid(row=0, column=0, columnspan=2, padx=20, pady=10)
+        
+        tk.Label(fenetre, text="Matricule :").grid(row=1, column=0, sticky="w", padx=(20, 5), pady=2)
+        tk.Label(fenetre, text=matricule).grid(row=1, column=1, sticky="w", padx=(20, 5), pady=2)
+
+        informations = self.controleur.information(matricule)
+
+        if informations is None:
+            fenetre.destroy()
+            return
+        
+        tk.Label(fenetre, text="Nom :").grid(row=2, column=0, sticky="w", padx=(20, 5), pady=2)
+        tk.Label(fenetre, text=informations.nom).grid(row=2, column=1, sticky="w")
+
+        tk.Label(fenetre, text="Prénom :").grid(row=3, column=0, sticky="w", padx=(20, 5), pady=2)
+        tk.Label(fenetre, text=informations.prenom).grid(row=3, column=1, sticky="w")
+
+        tk.Label(fenetre, text="Statut :").grid(row=4, column=0, sticky="w", padx=(20, 5), pady=2)
+        tk.Label(fenetre, text=informations.status.value).grid(row=4, column=1, sticky="w")
+
+        tk.Label(fenetre, text="Emprunts en cours :").grid(row=5, column=0, sticky="w", padx=(20, 5), pady=2)
+        tk.Label(fenetre, text=informations.emprunts).grid(row=5, column=1, sticky="w")
+
+        tk.Button(fenetre, text="Fermer", command=fenetre.destroy).grid(row=6, column=0, columnspan=2, pady=10)

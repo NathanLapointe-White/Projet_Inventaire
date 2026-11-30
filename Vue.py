@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import ttk
 
 class Vue(tk.Tk):
     def __init__(self, controleur):
@@ -53,7 +54,21 @@ class Vue(tk.Tk):
         tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2, command=self.controleur.ouvrir_fenetre_info).pack(pady=2)
 
         # Espace pour liste emprunteur ou liste équipement
-        self.liste = tk.Listbox(self.frame_droite)
+        self.liste = ttk.Treeview(
+                self.frame_droite,
+                columns=("matricule", "nom", "prenom", "statut"),
+                show="headings")
+
+        self.liste.heading("matricule", text="Matricule")
+        self.liste.heading("nom", text="Nom")
+        self.liste.heading("prenom", text="Prénom")
+        self.liste.heading("statut", text="Statut")
+
+        self.liste.column("matricule", width=100)
+        self.liste.column("nom", width=150)
+        self.liste.column("prenom", width=150)
+        self.liste.column("statut", width=100)
+
         self.liste.grid(row=2, column=1, sticky="nsew")
 
         # Ajustement de la page
@@ -66,9 +81,16 @@ class Vue(tk.Tk):
         self.label_message.config(text=texte)
 
     def maj_liste(self, elements):
-        self.liste.delete(0, tk.END)
-        for e in elements:
-            self.liste.insert(tk.END, e)
+        for element in self.liste.get_children():
+            self.liste.delete(element)
+
+        for u in elements:
+            self.liste.insert("", tk.END, values=(
+                u.matricule,
+                u.nom,
+                u.prenom,
+                u.status.value
+            ))
 
     def ouvrir_fenetre_ajout(self):
         fenetre = tk.Toplevel(self)
@@ -119,7 +141,7 @@ class Vue(tk.Tk):
         if not selection:
             return
 
-        matricule = self.liste.get(selection[0]).split()[0]
+        matricule = self.liste.item(selection[0], "values")[0]
 
         fenetre = tk.Toplevel(self)
         fenetre.title("Information d'un emprunteur")

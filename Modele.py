@@ -39,7 +39,6 @@ class Modele:
 
     def obtenir_liste(self, filtre=""):
         return [
-            f"{u.matricule}   {u.nom}   {u.prenom}   {u.status.value}"
-            for u in self.usagers
-            if filtre in u.matricule
+            u for u in self.usagers
+            if filtre.lower() in u.matricule.lower()
         ]

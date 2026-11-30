@@ -16,8 +16,8 @@ class Controleur:
 
     def rechercher(self):
         texte = self.vue.entree_recherche.get()
-        self.vue.maj_liste(self.modele.obtenir_liste())
-        self.vue.mettre_a_jour_liste(self.modele.trouver_emprunteur(texte))
+        elements = self.modele.obtenir_liste(texte)
+        self.vue.maj_liste(elements)
 
     def ouvrir_ajout(self):
         self.vue.ouvrir_fenetre_ajout()

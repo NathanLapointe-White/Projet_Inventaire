@@ -8,6 +8,46 @@ class Vue(tk.Tk):
         self.title("Inventaire")
         self.geometry("970x1000")
 
+        self.ouvrir_page_connexion()
+
+    def ouvrir_page_connexion(self):
+        self.frame_connexion = tk.Frame(self, padx=20, pady=15)
+        self.frame_connexion.place(relx=0.5, rely=0.5, anchor="center")
+
+        tk.Label(
+            self.frame_connexion,
+            text="Connexion",
+            font=("Arial", 24, "bold")
+        ).pack(pady=20)
+
+        tk.Label(self.frame_connexion, text="Nom d'utilisateur").pack(anchor="w")
+        self.entree_utilisateur = tk.Entry(self.frame_connexion, width=30)
+        self.entree_utilisateur.pack(pady=5)
+
+        tk.Label(self.frame_connexion, text="Mot de passe").pack(anchor="w")
+        self.entree_mot_de_passe = tk.Entry(
+            self.frame_connexion,
+            width=30,
+            show="*"
+        )
+        self.entree_mot_de_passe.pack(pady=5)
+
+        self.label_erreur_connexion = tk.Label(
+            self.frame_connexion,
+            text="",
+            fg="red"
+        )
+        self.label_erreur_connexion.pack(pady=5)
+
+        tk.Button(
+            self.frame_connexion,
+            text="Se connecter",
+            width=20,
+            command=self.controleur.connecter
+        ).pack(pady=15)
+
+    def afficher_inventaire(self):
+        self.frame_connexion.destroy()
         self._creer_widgets()
 
     def _creer_widgets(self):

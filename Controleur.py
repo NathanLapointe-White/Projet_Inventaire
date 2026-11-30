@@ -11,6 +11,31 @@ class Controleur:
         self.modele = Modele()
         self.vue = Vue(self)
 
+    def connecter(self):
+        utilisateur = self.vue.entree_utilisateur.get()
+        mot_de_passe = self.vue.entree_mot_de_passe.get()
+
+        try:
+            with open(FICHIERUS, mode="r", newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+
+                for row in reader:
+                    if (row["nom_utilisateur"] == utilisateur and
+                        row["mot_de_passe"] == mot_de_passe):
+
+                        self.vue.afficher_inventaire()
+                        self.vue.maj_liste(self.modele.obtenir_liste())
+                        return
+
+            self.vue.label_erreur_connexion.config(
+                text="Identifiant ou mot de passe incorrect"
+            )
+
+        except FileNotFoundError:
+            self.vue.label_erreur_connexion.config(
+                text="Fichier des utilisateurs introuvable"
+            )
+
     def demarrer(self):
         self.vue.mainloop()
 

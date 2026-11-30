@@ -136,11 +136,11 @@ class Vue(tk.Tk):
             row=6, column=1, pady=10)
 
     def ouvrir_fenetre_info(self):
-        selection = self.liste.curselection()
+        selection = self.liste.selection()
 
         if not selection:
             return
-
+        
         matricule = self.liste.item(selection[0], "values")[0]
 
         fenetre = tk.Toplevel(self)

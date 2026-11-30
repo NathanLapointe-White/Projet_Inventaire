@@ -1,10 +1,18 @@
 from Modele import Modele
-import Vue
+from Vue import Vue
 import Equipement
-import Usager
+import Emprunteur
+import Emprunt
 import csv
-FICHIEREQ = "inventaire_equipements.csv"
-FICHIERUS = "liste_usagers.csv"
+FICHIEREQUIPEMENTS = "inventaire_equipements.csv"
+FICHIEREMPRUNTEURS = "liste_emprunteurs.csv"
+FICHIERUSAGERS = "liste_usagers.csv"
+FICHIEREMPRUNTS = "liste_emprunts.csv"
+equipements = []
+emprunteurs = []
+usagers = []
+emprunts = []
+
 
 class Controleur:
     def __init__(self):
@@ -20,7 +28,6 @@ class Controleur:
     def rechercher(self):
         texte = self.vue.entree_recherche.get()
         self.vue.maj_liste(self.modele.obtenir_liste())
-        self.vue.mettre_a_jour_liste(self.modele.trouver_emprunteur(texte))
 
     def ouvrir_ajout(self):
         self.vue.ouvrir_fenetre_ajout()
@@ -34,20 +41,61 @@ class Controleur:
         return None
 
     def trouver_emprunteur(self, matricule):
-        with open(FICHIERUS, mode='r', newline='', encoding='utf-8') as file:
+        with open(FICHIERUSAGERS, mode='r', newline='', encoding='utf-8') as file:
             reader = csv.DictReader(file)
             for row in reader:
                 if row['name'] == matricule:
                     return row
+                continue
+            return None
+        
+    def ajouter_emprunt_csv(self, matricule, nom, prenom, statut):
+        emprunt = Emprunt(matricule, nom, prenom, statut)
+        self.emprunts.append(emprunt)
+        liste = [
+            [e.matricule, e.nom, e.prenom, e.statut]
+            for e in self.emprunts
+        ]
+        self.mettre_a_Jour_inventaire(FICHIEREMPRUNTS, liste)
 
-    
+    def ajouter_equipement_csv(self, numero, nom, etat):
+        equipement = Equipement(numero, nom, etat)
+        self.equipements.append(equipement)
+        liste = [
+            [e.numero, e.nom, e.etat]
+            for e in self.equipements
+        ]
+        self.mettre_a_Jour_inventaire(FICHIEREQUIPEMENTS, liste)
+
+    def ajouter_emprunteur_csv(self, matricule, nom, prenom, statut):
+        emprunteur = Emprunteur(matricule, nom, prenom, statut)
+        self.emprunteurs.append(emprunteur)
+        liste = [
+            [e.matricule, e.nom, e.prenom, e.statut]
+            for e in self.emprunteurs
+        ]
+        self.mettre_a_Jour_inventaire(FICHIEREMPRUNTEURS, liste)
+
     def lire_csv(self,fichier):
         with open(fichier, newline="", encoding="utf-8") as f:
             return list(csv.reader(f))
 
-    def mettre_a_Jour_inventaire(self):
-        with open(self.FICHIER, "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows(self.listeEquipement)
+    def mettre_a_Jour_inventaire(self,fichier,liste):
+        with open(fichier, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(liste)
+
+    def charger_inventaire(self,fichier):
+        with open(fichier, "r", newline="", encoding="utf-8") as file:
+            csv_reader = csv.reader(file)
+            liste = list(csv_reader)
+        return liste
+    
+    def sortir_equipement(self, matricule, code):
+        for equipement in self.equipements:
+            if equipement.matricule == matricule:
+                self.equipements.remove(equipement)
+                return True
+        return False
 
 if __name__ == "__main__":
     app = Controleur()

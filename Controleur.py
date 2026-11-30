@@ -1,5 +1,7 @@
 from Modele import Modele
-
+import Vue
+import Equipement
+import Usager
 import csv
 FICHIEREQ = "inventaire_equipements.csv"
 FICHIERUS = "liste_usagers.csv"
@@ -18,6 +20,7 @@ class Controleur:
     def rechercher(self):
         texte = self.vue.entree_recherche.get()
         self.vue.maj_liste(self.modele.obtenir_liste())
+        self.vue.mettre_a_jour_liste(self.modele.trouver_emprunteur(texte))
 
     def ouvrir_ajout(self):
         self.vue.ouvrir_fenetre_ajout()
@@ -29,6 +32,7 @@ class Controleur:
             return str(e)  # la vue affiche l'erreur dans la fenêtre d'ajout
         self.vue.maj_liste(self.modele.obtenir_liste())
         return None
+
     def trouver_emprunteur(self, matricule):
         with open(FICHIERUS, mode='r', newline='', encoding='utf-8') as file:
             reader = csv.DictReader(file)

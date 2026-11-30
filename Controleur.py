@@ -24,7 +24,7 @@ class Controleur:
         mot_de_passe = self.vue.entree_mot_de_passe.get()
 
         try:
-            with open(FICHIERUSAGERS, mode="r", newline="", encoding="utf-8") as file:
+            with open(FICHIERUSAGERS, "r", newline="", encoding="utf-8") as file:
                 reader = csv.DictReader(file)
 
                 for row in reader:
@@ -36,13 +36,40 @@ class Controleur:
                         return
 
             self.vue.label_erreur_connexion.config(
-                text="Identifiant ou mot de passe incorrect"
+                text="Nom d'utilisateur ou mot de passe incorrect"
             )
 
         except FileNotFoundError:
             self.vue.label_erreur_connexion.config(
                 text="Fichier des utilisateurs introuvable"
             )
+
+    def ajouter_utilisateur(self, nom_utilisateur, mot_de_passe):
+        if not nom_utilisateur.strip() or not mot_de_passe.strip():
+            return "Tous les champs sont obligatoires"
+
+        try:
+            with open(FICHIERUSAGERS, "r", newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+                utilisateurs = list(reader)
+
+            for u in utilisateurs:
+                if u["nom_utilisateur"] == nom_utilisateur:
+                    return "Ce nom d'utilisateur existe déjà"
+
+        except FileNotFoundError:
+            utilisateurs = []
+
+        nouveau_fichier = not utilisateurs
+
+        with open(FICHIERUSAGERS, "a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+
+            if nouveau_fichier:
+                writer.writerow(["nom_utilisateur", "mot_de_passe"])
+
+            writer.writerow([nom_utilisateur, mot_de_passe])
+
 
     def deconnecter(self):
         self.vue.retour_connexion()

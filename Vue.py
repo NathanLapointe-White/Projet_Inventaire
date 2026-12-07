@@ -47,7 +47,7 @@ class Vue(tk.Tk):
             self.frame_connexion,
             text="Se connecter",
             width=20,
-            command=self.controleur.connecter
+            command=self.soumettre_connexion
         ).pack(pady=15)
 
         tk.Button(
@@ -56,6 +56,20 @@ class Vue(tk.Tk):
             width=20,
             command=self.ouvrir_fenetre_utilisateur
         ).pack(pady=5)
+
+    def soumettre_connexion(self):
+        self.controleur.connecter(
+            self.entree_utilisateur.get(), self.entree_mot_de_passe.get()
+        )
+
+    def afficher_erreur_connexion(self, message):
+        self.label_erreur_connexion.config(text=message)
+
+    def lire_recherche(self):
+        return self.entree_recherche.get()
+
+    def lire_recherche_inventaire(self):
+        return self.entree_recherche_inventaire.get()
 
     def ouvrir_fenetre_utilisateur(self):
         fenetre = tk.Toplevel(self)
@@ -150,9 +164,9 @@ class Vue(tk.Tk):
         frame_boutons = tk.Frame(self.frame_emprunteurs)
         frame_boutons.grid(row=2, column=0, sticky="n", padx=(0, 10))
         tk.Button(frame_boutons, text="Ajouter un emprunteur", width=20, height=2,
-                  command=self.controleur.ouvrir_ajout).pack(pady=2)
+                  command=self.ouvrir_fenetre_ajout).pack(pady=2)
         tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2,
-                  command=self.controleur.ouvrir_fenetre_info).pack(pady=2)
+                  command=self.ouvrir_fenetre_info).pack(pady=2)
 
         self.liste = ttk.Treeview(
             self.frame_emprunteurs,

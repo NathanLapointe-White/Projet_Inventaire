@@ -48,27 +48,15 @@ class Controleur:
         if not nom_utilisateur.strip() or not mot_de_passe.strip():
             return "Tous les champs sont obligatoires"
 
-        try:
-            with open(FICHIERUSAGERS, "r", newline="", encoding="utf-8") as file:
-                reader = csv.DictReader(file)
-                utilisateurs = list(reader)
 
-            for u in utilisateurs:
-                if u["nom_utilisateur"] == nom_utilisateur:
-                    return "Ce nom d'utilisateur existe déjà"
+        usagers = self.lire_csv(FICHIERUSAGERS)
+        for u in usagers:
+            if u[0] == nom_utilisateur:
+                return "Ce nom d'utilisateur existe déjà"
+        usagers.append([nom_utilisateur,mot_de_passe])
+        self.mettre_a_Jour_inventaire(FICHIERUSAGERS,usagers)
 
-        except FileNotFoundError:
-            utilisateurs = []
-
-        nouveau_fichier = not utilisateurs
-
-        with open(FICHIERUSAGERS, "a", newline="", encoding="utf-8") as file:
-            writer = csv.writer(file)
-
-            if nouveau_fichier:
-                writer.writerow(["nom_utilisateur", "mot_de_passe"])
-
-            writer.writerow([nom_utilisateur, mot_de_passe])
+        
 
 
     def deconnecter(self):

@@ -1,5 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from Controleur import Controleur
+
 
 class Vue(tk.Tk):
     def __init__(self, controleur):
@@ -107,84 +111,111 @@ class Vue(tk.Tk):
         self.frame_haut.grid(row=0, column=0, columnspan=2, sticky="ew")
         tk.Label(self.frame_haut, text="Bonjour!", font=("Arial", 16)).pack()
 
-        # Section de gauche + Inventaire + Admin + Paramètres + Déconnexion + Aide
+        # Section de gauche : bouton de navigation + Déconnexion
         self.frame_gauche = tk.LabelFrame(self, text="Saisie", padx=10, pady=10)
         self.frame_gauche.grid(row=1, column=0, sticky="ns", padx=10, pady=10)
 
-        # Bouton Inventaire
-        tk.Button(self.frame_gauche, text="Inventaire", width=20, height=2).grid(row=0, column=0, pady=2, sticky="ew")
+        # Gardé dans une variable pour pouvoir changer son texte et sa commande
+        self.bouton_navigation = tk.Button(self.frame_gauche, text="Inventaire", width=20, height=2,
+                                           command=self.montrer_inventaire)
+        self.bouton_navigation.grid(row=0, column=0, pady=2, sticky="ew")
         self.frame_gauche.rowconfigure(1, weight=1)
 
-        # Bouton Admin, Paramètres, Déconnexion, Aide
-        tk.Button(self.frame_gauche, text="Déconnexion", command=self.controleur.deconnecter, width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
-        
-        # Section de droite + Titre liste + Recherche + Ajouter + Information
-        self.frame_droite = tk.LabelFrame(self, text="Liste", padx=10, pady=10)
-        self.frame_droite.grid(row=1, column=1, sticky="nsew", padx=10, pady=10)
+        tk.Button(self.frame_gauche, text="Déconnexion", command=self.controleur.deconnecter,
+                  width=20, height=2).grid(row=4, column=0, pady=2, sticky="ew")
 
-        # Titre fenêtre
-        tk.Label(self.frame_droite, text="Emprunteurs",
+        # Les deux sections sont placées dans la même case de la grille
+        self._creer_section_emprunteurs()
+        self._creer_section_inventaire()
+        self.frame_emprunteurs.tkraise()   # section visible au départ
+
+        self.columnconfigure(1, weight=1)
+        self.rowconfigure(1, weight=1)
+
+    def _creer_section_emprunteurs(self):
+        self.frame_emprunteurs = tk.LabelFrame(self, text="Liste", padx=10, pady=10)
+        self.frame_emprunteurs.grid(row=1, column=1, sticky="nsew", padx=10, pady=10)
+
+        tk.Label(self.frame_emprunteurs, text="Emprunteurs",
                  font=("Arial", 16)).grid(row=0, column=0, columnspan=2, pady=(0, 10))
 
-        # Barre de recherche
-        frame_recherche = tk.Frame(self.frame_droite)
+        frame_recherche = tk.Frame(self.frame_emprunteurs)
         frame_recherche.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 10))
         tk.Label(frame_recherche, text="Rechercher (matricule) :        ").pack(side="left")
         self.entree_recherche = tk.Entry(frame_recherche)
         self.entree_recherche.pack(side="left", fill="x", expand=True, padx=(5, 0))
-        tk.Button(frame_recherche, text="Rechercher", command=self.controleur.rechercher).pack(side="left")
+        tk.Button(frame_recherche, text="Rechercher",
+                  command=self.controleur.rechercher).pack(side="left")
 
-
-        # Espace entre Saisie et liste - Ajouter un emprunteur, Information sur emprunteur
-        frame_boutons = tk.Frame(self.frame_droite)
+        frame_boutons = tk.Frame(self.frame_emprunteurs)
         frame_boutons.grid(row=2, column=0, sticky="n", padx=(0, 10))
-        tk.Button(frame_boutons, text="Ajouter un emprunteur", width=20, height=2, command=self.controleur.ouvrir_ajout).pack(pady=2)
-        tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2, command=self.controleur.ouvrir_fenetre_info).pack(pady=2)
+        tk.Button(frame_boutons, text="Ajouter un emprunteur", width=20, height=2,
+                  command=self.controleur.ouvrir_ajout).pack(pady=2)
+        tk.Button(frame_boutons, text="Information emprunteur", width=20, height=2,
+                  command=self.controleur.ouvrir_fenetre_info).pack(pady=2)
 
-        # Espace pour liste emprunteur ou liste équipement
         self.liste = ttk.Treeview(
-                self.frame_droite,
-                columns=("matricule", "nom", "prenom", "statut"),
-                show="headings")
-
-        self.liste.heading(
-            "matricule",
-            text="Matricule",
-            command=lambda: self.trier_liste("matricule", False)
-        )
-        self.liste.heading(
-            "nom",
-            text="Nom",
-            command=lambda: self.trier_liste("nom", False)
-        )
-        self.liste.heading(
-            "prenom",
-            text="Prénom",
-            command=lambda: self.trier_liste("prenom", False)
-        )
-        self.liste.heading(
-            "statut",
-            text="Statut",
-            command=lambda: self.trier_liste("statut", False)
-        )
-
-        self.liste.column("matricule", width=100)
-        self.liste.column("nom", width=150)
-        self.liste.column("prenom", width=150)
-        self.liste.column("statut", width=100)
-
+            self.frame_emprunteurs,
+            columns=("matricule", "nom", "prenom", "statut"),
+            show="headings")
+        for col, titre, largeur in (("matricule", "Matricule", 100), ("nom", "Nom", 150),
+                                    ("prenom", "Prénom", 150), ("statut", "Statut", 100)):
+            self.liste.heading(col, text=titre,
+                               command=lambda c=col: self.trier_liste(c, False))
+            self.liste.column(col, width=largeur)
         self.liste.grid(row=2, column=1, sticky="nsew")
 
-        # Ajustement de la page
-        self.frame_droite.columnconfigure(1, weight=1)
-        self.frame_droite.rowconfigure(2, weight=1)
-        self.columnconfigure(1, weight=1)
-        self.rowconfigure(1, weight=1)
+        self.frame_emprunteurs.columnconfigure(1, weight=1)
+        self.frame_emprunteurs.rowconfigure(2, weight=1)
+
+    def _creer_section_inventaire(self):
+        self.frame_inventaire = tk.LabelFrame(self, text="Inventaire", padx=10, pady=10)
+        self.frame_inventaire.grid(row=1, column=1, sticky="nsew", padx=10, pady=10)
+
+        tk.Label(self.frame_inventaire, text="Équipements",
+                 font=("Arial", 16)).grid(row=0, column=0, pady=(0, 10))
+
+        frame_recherche = tk.Frame(self.frame_inventaire)
+        frame_recherche.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+        tk.Label(frame_recherche, text="Rechercher (code) :").pack(side="left")
+        self.entree_recherche_inventaire = tk.Entry(frame_recherche)
+        self.entree_recherche_inventaire.pack(side="left", fill="x", expand=True, padx=(5, 5))
+        tk.Button(frame_recherche, text="Rechercher",
+                  command=self.controleur.rechercher_inventaire).pack(side="left")
+
+        self.liste_inventaire = ttk.Treeview(
+            self.frame_inventaire,
+            columns=("code", "nom", "etat"),
+            show="headings")
+        for col, titre, largeur in (("code", "Code", 100), ("nom", "Équipement", 250),
+                                    ("etat", "État", 120)):
+            self.liste_inventaire.heading(col, text=titre)
+            self.liste_inventaire.column(col, width=largeur)
+        self.liste_inventaire.grid(row=2, column=0, sticky="nsew")
+
+        self.frame_inventaire.columnconfigure(0, weight=1)
+        self.frame_inventaire.rowconfigure(2, weight=1)
+
+    def montrer_inventaire(self):
+        self.frame_inventaire.tkraise()
+        self.bouton_navigation.config(text="Emprunteurs", command=self.montrer_emprunteurs)
+        self.controleur.rechercher_inventaire()   # rafraîchit la liste à chaque affichage
+
+    def montrer_emprunteurs(self):
+        self.frame_emprunteurs.tkraise()
+        self.bouton_navigation.config(text="Inventaire", command=self.montrer_inventaire)
+
+    def maj_inventaire(self, equipements):
+        for element in self.liste_inventaire.get_children():
+            self.liste_inventaire.delete(element)
+        for e in equipements:
+            self.liste_inventaire.insert("", tk.END, values=(e.code, e.info, e.etat.value))
 
     def retour_connexion(self):
         self.frame_haut.destroy()
         self.frame_gauche.destroy()
-        self.frame_droite.destroy()
+        self.frame_emprunteurs.destroy()
+        self.frame_inventaire.destroy()
 
         self.ouvrir_page_connexion()
 

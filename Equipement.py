@@ -15,7 +15,6 @@ class Etat(Enum):
 class Equipement():
     FICHIER = "inventaire_equipements.csv"
 
-
     def __init__(self,code,info,etat):
         self.code = code
         self.info = info

@@ -108,6 +108,13 @@ class Controleur:
             if texte in str(emprunteur.matricule).casefold()
         ])
 
+    def rechercher_inventaire(self):
+        texte = self.vue.entree_recherche_inventaire.get().strip().casefold()
+        self.vue.maj_inventaire([
+            equipement for equipement in self.equipements
+            if texte in str(equipement.code).casefold()
+        ])
+
     def ajouter_emprunteur(self, matricule, nom, prenom, statut):
         erreur = self.ajouter_emprunteur_csv(
             matricule.strip(), nom.strip(), prenom.strip(), statut

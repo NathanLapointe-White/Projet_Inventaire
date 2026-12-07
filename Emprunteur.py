@@ -23,11 +23,11 @@ class Emprunteur():
         self.matricule = matricule
 
     def modifierStatus(self,status):
-        self.status = status
+        self.status = Status(status)
 
     def ajouterEmprunt(self):
-        if self.emprunts<=3:
-            self.emprunts+=1
+        if self.emprunts < 3:
+            self.emprunts += 1
         else:
             return "Emprunts maximum atteint !"
 
@@ -35,7 +35,7 @@ class Emprunteur():
         self.historique.append(emprunt)
 
     def retirerEmprunt(self):
-        if self.emprunts >0:
+        if self.emprunts > 0:
             self.emprunts -= 1
         else:
             return "Aucun emprunt en cours"

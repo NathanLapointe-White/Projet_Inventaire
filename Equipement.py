@@ -4,8 +4,15 @@ class Etat(Enum):
     DISPO = "disponible"
     NON_DISPO = "non-disponible"
     EN_PANNE = "en panne"
+    EMPRUNTE = "emprunte"
 
-class equipement():
+    @classmethod
+    def _missing_(cls, valeur):
+        if valeur == "dispo":
+            return cls.DISPO
+        return None
+
+class Equipement():
     FICHIER = "inventaire_equipements.csv"
 
 
@@ -16,13 +23,13 @@ class equipement():
         self.historique = []
 
     def modifier_etat(self, etat):
-       self.etat = etat
+        self.etat = Etat(etat)
 
     def modifier_code(self, code):
         self.code = code
 
     def modifierEtat(self, etat):
-        self.etat = etat
+        self.modifier_etat(etat)
 
     def ajouterHistorique(self,emprunt):
         self.historique.append(emprunt)

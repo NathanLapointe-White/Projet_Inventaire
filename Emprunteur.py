@@ -4,7 +4,7 @@ class Status(Enum):
     PROFESSEUR = "professeur"
     EMPLOYE = "employé"
 
-class usager():
+class Emprunteur():
     def __init__(self,matricule,nom,prenom,status):
         self.matricule = matricule
         self.nom = nom

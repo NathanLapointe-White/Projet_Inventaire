@@ -1,7 +1,7 @@
 import csv
 import os
 
-from Emprunteur import usager
+from Emprunteur import Emprunteur
 
 class Modele:
     FICHIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "liste_emprunter.csv")
@@ -17,7 +17,7 @@ class Modele:
                         continue
                     matricule, nom, prenom, statut = ligne
                     try:
-                        self.usagers.append(usager(matricule, nom, prenom, statut))
+                        self.usagers.append(Emprunteur(matricule, nom, prenom, statut))
                     except ValueError:
                         continue
         except FileNotFoundError:
@@ -34,7 +34,7 @@ class Modele:
             raise ValueError("Tous les champs sont obligatoires")
         if any(u.matricule == matricule for u in self.usagers):
             raise ValueError("Ce matricule existe déjà")
-        self.usagers.append(usager(matricule, nom, prenom, statut))
+        self.usagers.append(Emprunteur(matricule, nom, prenom, statut))
         self.sauvegarder_usagers()
 
     def obtenir_liste(self, filtre=""):

@@ -193,7 +193,7 @@ class Vue(tk.Tk):
             self.liste.delete(element)
 
         for u in elements:
-            self.liste.insert("", tk.END, values=(
+            self.liste.insert("", tk.END, iid=str(u.matricule), values=(
                 u.matricule,
                 u.nom,
                 u.prenom,
@@ -264,7 +264,7 @@ class Vue(tk.Tk):
         if not selection:
             return
         
-        matricule = self.liste.item(selection[0], "values")[0]
+        matricule = selection[0]
 
         fenetre = tk.Toplevel(self)
         fenetre.title("Information d'un emprunteur")

@@ -4,7 +4,7 @@ class Etat(Enum):
     DISPO = "disponible"
     NON_DISPO = "non-disponible"
     EN_PANNE = "en panne"
-    EMPRUNTE = "emprunte"
+    EMPRUNT = "emprunt"
 
     @classmethod
     def _missing_(cls, valeur):

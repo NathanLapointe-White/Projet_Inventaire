@@ -9,6 +9,9 @@ import csv
 DOSSIER_DONNEES = Path(__file__).resolve().parent
 
 class Modele:
+    
+    ETATS_PERMIS = (Etat.DISPO.value, Etat.NON_DISPO.value, Etat.EN_PANNE.value)
+
     def __init__(self, dossier_donnees=DOSSIER_DONNEES):
         dossier = Path(dossier_donnees)
         self.fichier_equipements = dossier / "inventaire_equipements.csv"
@@ -300,6 +303,62 @@ class Modele:
 
             csv.writer(f).writerows(liste)
 
+    def equipement_en_pret(self, code):
+        equipement = self.trouver_equipement(code)
+        if equipement is not None and equipement.etat == Etat.EMPRUNTE:
+            return True
+        return any(str(emprunt.code) == str(code) for emprunt in self.emprunts)
+
+    def ajouter_equipement(self, code, nom, etat):
+        if etat not in self.ETATS_PERMIS:
+            return "État invalide"
+        return self.ajouter_equipement_csv(code.strip(), nom.strip(), etat)
+
+    def modifier_equipement(self, code, nom, etat):
+        equipement = self.trouver_equipement(code)
+        if equipement is None:
+            return "Cet équipement n'existe pas"
+        if self.equipement_en_pret(code):
+            return "Impossible de modifier un équipement en prêt"
+        if not nom.strip():
+            return "Tous les champs sont obligatoires"
+        if etat not in self.ETATS_PERMIS:
+            return "État invalide"
+
+        equipement.info = nom.strip()
+        equipement.modifier_etat(etat)
+        self.sauvegarder_equipements()
+        return None
+
+    def supprimer_equipement(self, code):
+        equipement = self.trouver_equipement(code)
+        if equipement is None:
+            return "Cet équipement n'existe pas"
+        if self.equipement_en_pret(code):
+            return "Impossible de supprimer un équipement en prêt"
+
+        self.equipements.remove(equipement)
+        self.sauvegarder_equipements()
+        return None
+
+    def sauvegarder_emprunteurs(self):
+        liste = [["matricule", "nom", "prenom", "status"]]
+        liste.extend(
+            [e.matricule, e.nom, e.prenom, e.status.value]
+            for e in self.emprunteurs
+        )
+        self.mettre_a_Jour_inventaire(self.fichier_emprunteurs, liste)
+
+    def supprimer_emprunteur(self, matricule):
+        emprunteur = self.trouver_emprunteur(matricule)
+        if emprunteur is None:
+            return "Cet emprunteur n'existe pas"
+        if any(str(emprunt.matricule) == str(matricule) for emprunt in self.emprunts):
+            return "Impossible de supprimer un emprunteur qui a des emprunts en cours"
+
+        self.emprunteurs.remove(emprunteur)
+        self.sauvegarder_emprunteurs()
+        return None
 
 if __name__ == "__main__":
     from Controleur import Controleur

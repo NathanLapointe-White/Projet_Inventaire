@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from Controleur import Controleur
@@ -187,15 +187,24 @@ class Vue(tk.Tk):
         self.frame_inventaire.grid(row=1, column=1, sticky="nsew", padx=10, pady=10)
 
         tk.Label(self.frame_inventaire, text="Équipements",
-                 font=("Arial", 16)).grid(row=0, column=0, pady=(0, 10))
+                 font=("Arial", 16)).grid(row=0, column=0, columnspan=2, pady=(0, 10))
 
         frame_recherche = tk.Frame(self.frame_inventaire)
-        frame_recherche.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+        frame_recherche.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 10))
         tk.Label(frame_recherche, text="Rechercher (code) :").pack(side="left")
         self.entree_recherche_inventaire = tk.Entry(frame_recherche)
         self.entree_recherche_inventaire.pack(side="left", fill="x", expand=True, padx=(5, 5))
         tk.Button(frame_recherche, text="Rechercher",
                   command=self.controleur.rechercher_inventaire).pack(side="left")
+
+        frame_boutons = tk.Frame(self.frame_inventaire)
+        frame_boutons.grid(row=2, column=0, sticky="n", padx=(0, 10))
+        tk.Button(frame_boutons, text="Ajouter un équipement", width=20, height=2,
+                  command=self.ouvrir_fenetre_equipement).pack(pady=2)
+        tk.Button(frame_boutons, text="Modifier", width=20, height=2,
+                  command=self.modifier_equipement_selectionne).pack(pady=2)
+        tk.Button(frame_boutons, text="Supprimer", width=20, height=2,
+                  command=self.supprimer_equipement_selectionne).pack(pady=2)
 
         self.liste_inventaire = ttk.Treeview(
             self.frame_inventaire,
@@ -205,9 +214,9 @@ class Vue(tk.Tk):
                                     ("etat", "État", 120)):
             self.liste_inventaire.heading(col, text=titre)
             self.liste_inventaire.column(col, width=largeur)
-        self.liste_inventaire.grid(row=2, column=0, sticky="nsew")
+        self.liste_inventaire.grid(row=2, column=1, sticky="nsew")
 
-        self.frame_inventaire.columnconfigure(0, weight=1)
+        self.frame_inventaire.columnconfigure(1, weight=1)
         self.frame_inventaire.rowconfigure(2, weight=1)
 
     def montrer_inventaire(self):
@@ -223,7 +232,85 @@ class Vue(tk.Tk):
         for element in self.liste_inventaire.get_children():
             self.liste_inventaire.delete(element)
         for e in equipements:
-            self.liste_inventaire.insert("", tk.END, values=(e.code, e.info, e.etat.value))
+            self.liste_inventaire.insert("", tk.END, iid=str(e.code),
+                                         values=(e.code, e.info, e.etat.value))
+
+    def ouvrir_fenetre_equipement(self, equipement=None):
+        # equipement = None : ajout; sinon : modification de cet équipement
+        modification = equipement is not None
+        titre = "Modifier un équipement" if modification else "Ajout d'un équipement"
+
+        fenetre = tk.Toplevel(self)
+        fenetre.title(titre)
+        fenetre.transient(self)
+        fenetre.grab_set()
+
+        tk.Label(fenetre, text=titre,
+                 font=("Arial", 16)).grid(row=0, column=0, columnspan=2, padx=20, pady=10)
+
+        tk.Label(fenetre, text="Code :").grid(row=1, column=0, sticky="w", padx=(20, 5), pady=2)
+        entree_code = tk.Entry(fenetre)
+        entree_code.grid(row=1, column=1, padx=(0, 20), pady=2)
+
+        tk.Label(fenetre, text="Nom :").grid(row=2, column=0, sticky="w", padx=(20, 5), pady=2)
+        entree_nom = tk.Entry(fenetre)
+        entree_nom.grid(row=2, column=1, padx=(0, 20), pady=2)
+
+        tk.Label(fenetre, text="État :").grid(row=3, column=0, sticky="w", padx=(20, 5), pady=2)
+        etat = tk.StringVar(value=self.controleur.ETATS_PERMIS[0])
+        tk.OptionMenu(fenetre, etat, *self.controleur.ETATS_PERMIS).grid(
+            row=3, column=1, sticky="ew", padx=(0, 20), pady=2)
+
+        if modification:
+            entree_code.insert(0, equipement.code)
+            entree_code.config(state="disabled")   # le code est l'identifiant : non modifiable
+            entree_nom.insert(0, equipement.info)
+            etat.set(equipement.etat.value)
+
+        label_erreur = tk.Label(fenetre, text="", fg="red")
+        label_erreur.grid(row=4, column=0, columnspan=2)
+
+        def valider():
+            if modification:
+                erreur = self.controleur.modifier_equipement(
+                    equipement.code, entree_nom.get(), etat.get())
+            else:
+                erreur = self.controleur.ajouter_equipement(
+                    entree_code.get(), entree_nom.get(), etat.get())
+            if erreur:
+                label_erreur.config(text=erreur)
+            else:
+                fenetre.destroy()
+
+        tk.Button(fenetre, text="Enregistrer" if modification else "Ajouter",
+                  width=12, command=valider).grid(row=5, column=0, pady=10)
+        tk.Button(fenetre, text="Annuler", width=12,
+                  command=fenetre.destroy).grid(row=5, column=1, pady=10)
+
+    def modifier_equipement_selectionne(self):
+        selection = self.liste_inventaire.selection()
+        if not selection:
+            messagebox.showwarning("Sélection", "Sélectionne un équipement dans la liste.",
+                                   parent=self)
+            return
+        equipement = self.controleur.trouver_equipement(selection[0])
+        if equipement is not None:
+            self.ouvrir_fenetre_equipement(equipement)
+
+    def supprimer_equipement_selectionne(self):
+        selection = self.liste_inventaire.selection()
+        if not selection:
+            messagebox.showwarning("Sélection", "Sélectionne un équipement dans la liste.",
+                                   parent=self)
+            return
+        code = selection[0]
+        if not messagebox.askyesno("Confirmation",
+                                   f"Voulez-vous vraiment supprimer l'équipement {code} ?",
+                                   parent=self):
+            return
+        erreur = self.controleur.supprimer_equipement(code)
+        if erreur:
+            messagebox.showerror("Suppression impossible", erreur, parent=self)
 
     def retour_connexion(self):
         self.frame_haut.destroy()
@@ -340,4 +427,17 @@ class Vue(tk.Tk):
         tk.Label(fenetre, text="Emprunts en cours :").grid(row=5, column=0, sticky="w", padx=(20, 5), pady=2)
         tk.Label(fenetre, text=informations.emprunts).grid(row=5, column=1, sticky="w")
 
-        tk.Button(fenetre, text="Fermer", command=fenetre.destroy).grid(row=6, column=0, columnspan=2, pady=10)
+        def supprimer():
+            if not messagebox.askyesno(
+                    "Confirmation",
+                    f"Voulez-vous vraiment supprimer l'emprunteur {matricule} ?",
+                    parent=fenetre):
+                return
+            erreur = self.controleur.supprimer_emprunteur(matricule)
+            if erreur:
+                messagebox.showerror("Suppression impossible", erreur, parent=fenetre)
+            else:
+                fenetre.destroy()
+
+        tk.Button(fenetre, text="Supprimer", width=12, command=supprimer).grid(row=6, column=0, pady=10)
+        tk.Button(fenetre, text="Fermer", width=12, command=fenetre.destroy).grid(row=6, column=1, pady=10)

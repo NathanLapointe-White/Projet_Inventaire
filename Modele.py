@@ -110,10 +110,9 @@ class Modele:
         if self.trouver_emprunteur(matricule) is not None:
             return "Ce matricule existe déjà"
 
-        try:
-            emprunteur = Emprunteur(matricule, nom, prenom, statut)
-        except ValueError:
-            return "Statut invalide"
+
+        emprunteur = Emprunteur(matricule, nom, prenom, statut)
+
 
         liste = [["matricule", "nom", "prenom", "status"]]
         liste.extend(
@@ -124,6 +123,23 @@ class Modele:
         self.emprunteurs.append(emprunteur)
 
         return None
+    
+    def supprimer_emprunteur_csv(self,matricule):
+        emprunteur = self.trouver_emprunteur(matricule)
+        if emprunteur is None:
+            return "Utilisateur introuvable"
+        
+        self.emprunteurs.remove(emprunteur)
+        
+        liste = [["matricule", "nom", "prenom", "status"]]
+        liste.extend(
+            [e.matricule, e.nom, e.prenom, e.status.value]
+            for e in [*self.emprunteurs, emprunteur]
+        )
+        self.mettre_a_Jour_inventaire(self.fichier_emprunteurs, liste)
+        self.emprunteurs.append(emprunteur)
+
+
 
     def trouver_equipement(self, code):
 

@@ -1,7 +1,7 @@
 no_équipement,nom_équipement,état
-EQ-001,ordinateur_Acer,disponible
-EQ-002,ordinateur_Dell,disponible
-EQ-003,ordinateur_HP,disponible
+EQ-001,ordinateur_Acer,non-disponible
+EQ-002,ordinateur_Dell,non-disponible
+EQ-003,ordinateur_HP,non-disponible
 EQ-004,ordinateur_Lenovo,disponible
 EQ-005,ordinateur_Apple,disponible
 EQ-006,camera_Canon,disponible
@@ -15,7 +15,7 @@ EQ-013,projecteur_Epson,disponible
 EQ-014,projecteur_BenQ,disponible
 EQ-015,projecteur_Optoma,disponible
 EQ-016,ecran_LG,disponible
-EQ-017,ecran_Samsung,disponible
-EQ-018,ecran_Asus,disponible
+EQ-017,ecran_Samsung,non-disponible
+EQ-018,ecran_Asus,en panne
 EQ-019,casque_Bose,disponible
 EQ-020,casque_JBL,disponible

@@ -5,6 +5,8 @@ from classe.Usager import Usager
 from datetime import date
 from pathlib import Path
 import csv
+from tempfile import NamedTemporaryFile
+import unicodedata
 
 DOSSIER_DONNEES = Path(__file__).resolve().parent
 
@@ -28,18 +30,57 @@ class Modele:
                 for ligne in csv.DictReader(fichier)
             )
 
+    @staticmethod
+    def _normaliser(texte):
+        texte = unicodedata.normalize("NFD", texte.casefold())
+        return "".join(c for c in texte if not unicodedata.combining(c))
+
+    def _correspond(self, mots, valeurs):
+        ligne = self._normaliser(" ".join(map(str, valeurs)))
+        return all(mot in ligne for mot in mots)
+
     def rechercher_emprunteurs(self, texte=""):
-        filtre = texte.strip().casefold()
+        mots = self._normaliser(texte).split()
         return [
-            emprunteur for emprunteur in self.emprunteurs
-            if filtre in str(emprunteur.matricule).casefold()
+            e for e in self.emprunteurs
+            if self._correspond(mots, (e.matricule, e.nom, e.prenom, e.status.value))
         ]
 
+    def equipement_indisponible(self, code):
+        equipement = self.trouver_equipement(code)
+        return equipement is not None and equipement.etat in (Etat.NON_DISPO, Etat.EMPRUNT)
+
+    def information_emprunt(self, code):
+        for emprunt in self.emprunts:
+            if str(emprunt.code) == str(code):
+                return (*self._ligne_emprunt(emprunt), emprunt.preteur or "Non renseigné")
+        return None
+
+    def _ligne_emprunt(self, emprunt):
+        personne = self.trouver_emprunteur(emprunt.matricule)
+        equipement = self.trouver_equipement(emprunt.code)
+        return (
+            emprunt.matricule,
+            f"{personne.prenom} {personne.nom}" if personne else "Inconnu",
+            emprunt.code,
+            equipement.info if equipement else "Inconnu",
+            emprunt.date
+        )
+
+    def rechercher_emprunts(self, texte=""):
+        mots = self._normaliser(texte).split()
+        lignes = []
+        for emprunt in self.emprunts:
+            ligne = self._ligne_emprunt(emprunt)
+            if self._correspond(mots, ligne):
+                lignes.append(ligne)
+        return lignes
+
     def rechercher_equipements(self, texte=""):
-        filtre = texte.strip().casefold()
+        mots = self._normaliser(texte).split()
         return [
-            equipement for equipement in self.equipements
-            if filtre in str(equipement.code).casefold()
+            e for e in self.equipements
+            if self._correspond(mots, (e.code, e.info, e.etat.value))
         ]
 
     def charger_donnees(self):
@@ -84,6 +125,31 @@ class Modele:
 
         return None
 
+    def usagers_supprimables(self):
+        return sorted((u.nom for u in self.usagers if u.nom != "admin"), key=str.casefold)
+
+    def supprimer_utilisateur(self, nom):
+        if nom == "admin":
+            return "Le compte admin est protégé."
+        temporaire = None
+        try:
+            lignes = self.lire_csv(self.fichier_usagers)
+            if not any(ligne[0] == nom for ligne in lignes[1:]):
+                return "Cet usager est introuvable."
+            restants = [ligne for ligne in lignes[1:] if ligne[0] != nom]
+            with NamedTemporaryFile("w", dir=self.fichier_usagers.parent, delete=False,
+                                    encoding="utf-8", newline="") as fichier:
+                temporaire = Path(fichier.name)
+                csv.writer(fichier).writerows([lignes[0], *restants])
+            temporaire.replace(self.fichier_usagers)
+        except OSError:
+            return "Impossible de mettre à jour le fichier des usagers."
+        finally:
+            if temporaire is not None:
+                temporaire.unlink(missing_ok=True)
+        self.convertir_liste_usagers(restants)
+        return None
+
     def information(self, matricule):
         emprunteur = self.trouver_emprunteur(matricule)
         if emprunteur is not None:
@@ -124,22 +190,8 @@ class Modele:
 
         return None
     
-    def supprimer_emprunteur_csv(self,matricule):
-        emprunteur = self.trouver_emprunteur(matricule)
-        if emprunteur is None:
-            return "Utilisateur introuvable"
-        
-        self.emprunteurs.remove(emprunteur)
-        
-        liste = [["matricule", "nom", "prenom", "status"]]
-        liste.extend(
-            [e.matricule, e.nom, e.prenom, e.status.value]
-            for e in [*self.emprunteurs, emprunteur]
-        )
-        self.mettre_a_Jour_inventaire(self.fichier_emprunteurs, liste)
-        self.emprunteurs.append(emprunteur)
-
-
+    def supprimer_emprunteur_csv(self, matricule):
+        return self.supprimer_emprunteur(matricule)
 
     def trouver_equipement(self, code):
 
@@ -149,6 +201,15 @@ class Modele:
 
         return None
 
+    def motif_indisponibilite(self, equipement):
+        if equipement.etat == Etat.EN_PANNE:
+            return "En panne"
+        if self.equipement_en_pret(equipement.code):
+            return "Déjà prêté"
+        if equipement.etat != Etat.DISPO:
+            return "Indisponible"
+        return None
+
     def verifier_disponibilite(self, code):
 
         equipement = self.trouver_equipement(code)
@@ -156,9 +217,7 @@ class Modele:
         if equipement is None:
             return False
 
-        return equipement.etat == Etat.DISPO and all(
-            str(emprunt.code) != str(code) for emprunt in self.emprunts
-        )
+        return self.motif_indisponibilite(equipement) is None
 
     def ajouter_equipement_csv(self, numero, nom, etat):
 
@@ -192,7 +251,7 @@ class Modele:
             self.fichier_equipements, liste
         )
 
-    def ajouter_emprunt_csv(self, matricule, code, date):
+    def ajouter_emprunt_csv(self, matricule, code, date, preteur=""):
 
         if self.trouver_emprunteur(matricule) is None:
             return "Cet emprunteur n'existe pas"
@@ -200,14 +259,14 @@ class Modele:
         if not self.verifier_disponibilite(code):
             return "Cet équipement n'est pas disponible"
 
-        emprunt = Emprunt(matricule, code, date)
+        emprunt = Emprunt(matricule, code, date, preteur)
 
         self.emprunts.append(emprunt)
 
         self.sauvegarder_emprunts()
 
         equipement = self.trouver_equipement(code)
-        equipement.modifier_etat(Etat.EMPRUNTE)
+        equipement.modifier_etat(Etat.NON_DISPO)
 
         self.sauvegarder_equipements()
 
@@ -216,20 +275,20 @@ class Modele:
     def sauvegarder_emprunts(self):
 
         liste = [
-            [e.matricule, e.code, e.date]
+            [e.matricule, e.code, e.date, e.preteur]
             for e in self.emprunts
         ]
 
-        liste.insert(0, ["matricule", "code", "date"])
+        liste.insert(0, ["matricule", "code", "date", "preteur"])
 
         self.mettre_a_Jour_inventaire(
             self.fichier_emprunts, liste
         )
 
-    def sortir_equipement(self, matricule, code):
+    def sortir_equipement(self, matricule, code, preteur=""):
 
         resultat = self.ajouter_emprunt_csv(
-            matricule, code, date.today().isoformat()
+            matricule, code, date.today().isoformat(), preteur
         )
 
         return resultat is None
@@ -286,7 +345,7 @@ class Modele:
 
         for element in liste:
             self.emprunts.append(
-                Emprunt(element[0], element[1], element[2])
+                Emprunt(*element[:4])
             )
 
     def convertir_liste_usagers(self, liste):
@@ -321,7 +380,7 @@ class Modele:
 
     def equipement_en_pret(self, code):
         equipement = self.trouver_equipement(code)
-        if equipement is not None and equipement.etat == Etat.EMPRUNTE:
+        if equipement is not None and equipement.etat == Etat.EMPRUNT:
             return True
         return any(str(emprunt.code) == str(code) for emprunt in self.emprunts)
 

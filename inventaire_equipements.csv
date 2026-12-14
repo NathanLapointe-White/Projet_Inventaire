@@ -1,13 +1,13 @@
 no_équipement,nom_équipement,état
-EQ-001,ordinateur_Acer,non-disponible
+EQ-001,ordinateur_Acer,disponible
 EQ-002,ordinateur_Dell,non-disponible
 EQ-003,ordinateur_HP,non-disponible
 EQ-004,ordinateur_Lenovo,disponible
-EQ-005,ordinateur_Apple,disponible
+EQ-005,ordinateur_Apple,non-disponible
 EQ-006,camera_Canon,disponible
 EQ-007,camera_Sony,disponible
 EQ-008,camera_Nikon,disponible
-EQ-009,camera_GoPro,disponible
+EQ-009,camera_GoPro,non-disponible
 EQ-010,micro_Shure,disponible
 EQ-011,micro_Rode,disponible
 EQ-012,micro_Sennheiser,disponible

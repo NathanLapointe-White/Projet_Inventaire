@@ -295,7 +295,7 @@ class Vue(tk.Tk):
         for col, titre, largeur in (("matricule", "Matricule", 100), ("nom", "Nom", 150),
                                     ("prenom", "Prénom", 150), ("statut", "Statut", 100)):
             self.liste.heading(col, text=titre,
-                               command=lambda c=col: self.trier_liste(c, False))
+                               command=lambda c=col: self.trier_treeview(self.liste, c, False))
             self.liste.column(col, width=largeur)
         self.liste.grid(row=2, column=1, sticky="nsew")
         self.liste.bind("<<TreeviewSelect>>", self.actualiser_bouton_preter)
@@ -331,7 +331,8 @@ class Vue(tk.Tk):
             show="headings")
         for col, titre, largeur in (("code", "Code", 100), ("nom", "Équipement", 250),
                                     ("etat", "État", 120)):
-            self.liste_inventaire.heading(col, text=titre)
+            self.liste_inventaire.heading(col, text=titre, 
+                                          command=lambda c=col: self.trier_treeview(self.liste_inventaire, c, False))
             self.liste_inventaire.column(col, width=largeur)
         self.liste_inventaire.grid(row=2, column=1, sticky="nsew")
         self.liste_inventaire.bind("<<TreeviewSelect>>", self.actualiser_bouton_info_emprunt)
@@ -353,7 +354,7 @@ class Vue(tk.Tk):
         self.liste_emprunts = ttk.Treeview(self.frame_emprunts, columns=colonnes,
                                            show="headings", selectmode="browse")
         for titre, largeur in zip(colonnes, (85, 125, 75, 140, 100)):
-            self.liste_emprunts.heading(titre, text=titre)
+            self.liste_emprunts.heading(titre, text=titre, command=lambda c=titre: self.trier_treeview(self.liste_emprunts, c, False))
             self.liste_emprunts.column(titre, width=largeur)
         self.liste_emprunts.grid(row=2, column=1, sticky="nsew")
         self.message_emprunts = tk.Label(self.frame_emprunts)
@@ -396,6 +397,7 @@ class Vue(tk.Tk):
     def montrer_emprunts(self):
         self.frame_emprunts.tkraise()
         self.controleur.rechercher_emprunts()
+        self.trier_treeview(self.liste_emprunts, "Date du prêt", inverse=False)
 
     def lire_recherche_emprunts(self):
         return self.entree_recherche_emprunts.get()
@@ -411,10 +413,13 @@ class Vue(tk.Tk):
 
     def montrer_inventaire(self):
         self.frame_inventaire.tkraise()
-        self.controleur.rechercher_inventaire()   # rafraîchit la liste à chaque affichage
+        self.controleur.rechercher_inventaire()  # rafraîchit la liste à chaque affichage
+        self.trier_treeview(self.liste_inventaire, "code", inverse=False) 
 
     def montrer_emprunteurs(self):
         self.frame_emprunteurs.tkraise()
+        self.controleur.rechercher()
+        self.trier_treeview(self.liste, "nom", inverse=False)
 
     def maj_inventaire(self, equipements):
         self.bouton_info_emprunt.config(state="disabled")
@@ -558,19 +563,19 @@ class Vue(tk.Tk):
                 u.status.value
             ))
 
-    def trier_liste(self,colonne,inverse):
-        elements = [(self.liste.set(element,colonne), element)
-                    for element in self.liste.get_children("")
+    def trier_treeview(self, treeview, colonne,inverse=False):
+        elements = [(treeview.set(element,colonne), element)
+                    for element in treeview.get_children("")
                     ]
         
         elements.sort(key = lambda x: x[0].lower(), reverse=inverse)
 
-        for index, (valeur, element) in enumerate(elements):
-            self.liste.move(element, "", index)
+        for index, (_, element) in enumerate(elements):
+            treeview.move(element, "", index)
 
-        self.liste.heading(
+        treeview.heading(
             colonne,
-            command=lambda: self.trier_liste(colonne, not inverse)
+            command=lambda c=colonne, inv=not inverse: self.trier_treeview(treeview, c, inv),
         )
 
     def ouvrir_fenetre_ajout(self):
